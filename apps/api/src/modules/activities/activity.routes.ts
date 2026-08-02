@@ -11,6 +11,10 @@ export function createActivityRouter(): Router {
 
   router.get("/", activityController.list);
   router.post("/", validateBody(createActivitySchema), activityController.create);
+
+  // Объявляется до "/:id", иначе Express принял бы "current" за идентификатор.
+  router.get("/current", activityController.current);
+
   router.get("/:id", validateParams(idParamSchema), activityController.getById);
   router.patch(
     "/:id",
@@ -19,6 +23,11 @@ export function createActivityRouter(): Router {
     activityController.update,
   );
   router.delete("/:id", validateParams(idParamSchema), activityController.remove);
+
+  router.post("/:id/start", validateParams(idParamSchema), activityController.start);
+  router.post("/:id/pause", validateParams(idParamSchema), activityController.pause);
+  router.post("/:id/complete", validateParams(idParamSchema), activityController.complete);
+  router.post("/:id/cancel", validateParams(idParamSchema), activityController.cancel);
 
   return router;
 }

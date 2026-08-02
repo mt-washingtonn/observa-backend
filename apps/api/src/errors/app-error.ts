@@ -39,4 +39,19 @@ export class AppError extends Error {
   static conflict(message: string): AppError {
     return new AppError("CONFLICT", 409, message);
   }
+
+  /** Нарушение §13.1: у пользователя уже есть сессия с `endedAt = null`. */
+  static activeSessionExists(message: string, details: unknown = null): AppError {
+    return new AppError("ACTIVE_SESSION_EXISTS", 409, message, details);
+  }
+
+  /** Переход, отсутствующий в таблице допустимых переходов §12. */
+  static invalidActivityState(message: string, details: unknown = null): AppError {
+    return new AppError("INVALID_ACTIVITY_STATE", 409, message, details);
+  }
+
+  /** Пересечение рабочих сессий по времени (§13.5). */
+  static sessionOverlap(message: string, details: unknown = null): AppError {
+    return new AppError("SESSION_OVERLAP", 409, message, details);
+  }
 }
