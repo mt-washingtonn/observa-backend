@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Backend Observa. На этапе 1 содержит только доступ к базе через Prisma",
   "scripts": {
-    "db:check": "tsx src/scripts/check-db.ts"
+    "db:check": "tsx src/scripts/check-db.ts",
+    "dev": "nodemon --watch src --ext ts --exec tsx src/index.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0"
