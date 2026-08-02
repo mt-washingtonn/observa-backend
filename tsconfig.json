@@ -4,6 +4,7 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
+      "@observa/analytics": ["packages/analytics/src/index.ts"],
       "@observa/domain": ["packages/domain/src/index.ts"],
       "@observa/shared": ["packages/shared/src/index.ts"]
     }

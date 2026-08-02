@@ -8,6 +8,7 @@ import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { createCategoryRouter } from "./modules/categories/category.routes.js";
 import { createActivityRouter } from "./modules/activities/activity.routes.js";
 import { createSessionRouter } from "./modules/sessions/session.routes.js";
+import { createAnalyticsRouter } from "./modules/analytics/analytics.routes.js";
 
 export const API_PREFIX = "/api/v1";
 
@@ -39,6 +40,7 @@ export function createApp(options: AppOptions = {}): Express {
   app.use(`${API_PREFIX}/categories`, createCategoryRouter());
   app.use(`${API_PREFIX}/activities`, createActivityRouter());
   app.use(`${API_PREFIX}/sessions`, createSessionRouter());
+  app.use(`${API_PREFIX}/analytics`, createAnalyticsRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);
