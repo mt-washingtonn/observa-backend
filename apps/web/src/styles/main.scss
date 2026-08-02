@@ -1,0 +1,65 @@
+:root {
+  --observa-muted: rgba(0, 0, 0, 0.45);
+}
+
+body {
+  margin: 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.observa-layout {
+  min-height: 100vh;
+}
+
+.observa-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  width: 100%;
+}
+
+.observa-auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.observa-auth__card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.observa-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* Пояснение к метрике: по каким данным она посчитана (§7.5). */
+.observa-basis {
+  color: var(--observa-muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.observa-empty {
+  color: var(--observa-muted);
+}
+
+.observa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.observa-brand {
+  font-weight: 600;
+  font-size: 18px;
+  color: inherit;
+}

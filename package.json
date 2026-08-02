@@ -13,6 +13,8 @@
   },
   "scripts": {
     "dev": "tsx watch apps/api/src/server.ts",
+    "dev:web": "npm run dev --workspace @observa/web",
+    "build:web": "npm run build --workspace @observa/web",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f postgres",
@@ -23,7 +25,7 @@
     "prisma:studio": "prisma studio",
     "prisma:validate": "prisma validate",
     "prisma:seed": "tsx prisma/seed.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspace @observa/web",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

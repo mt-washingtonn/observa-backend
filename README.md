@@ -10,12 +10,20 @@ Observa собирает наблюдаемые события деятельн�
 
 ## Текущее состояние
 
-Этап 1 — фундамент: монорепозиторий, PostgreSQL, Prisma, первая миграция.
-Этап 2 — аутентификация: регистрация, вход, текущий пользователь.
-Этап 3 — категории: CRUD с проверкой владельца.
+Работающий прототип: измерение времени активностей от входа до аналитики.
 
-Активности, сессии, аналитика и frontend ещё не реализованы. Порядок этапов —
-в [ROADMAP.md](ROADMAP.md).
+| Этап | Что сделано                                               |
+| ---- | --------------------------------------------------------- |
+| 1    | Монорепозиторий, PostgreSQL, Prisma, миграция             |
+| 2    | Аутентификация: регистрация, вход, JWT                    |
+| 3    | Категории                                                 |
+| 4    | Активности: фильтры, поиск, пагинация                     |
+| 5    | Жизненный цикл: запуск, пауза, завершение, отмена         |
+| 6    | Рабочие сессии: редактирование границ, запрет пересечений |
+| 7    | Metricum: суммы, среднее, медиана, динамика по неделям    |
+| 8    | Vue 3: вход, обзор с таймером, активности, категории      |
+
+Порядок этапов и ограничения каждого — в [ROADMAP.md](ROADMAP.md).
 
 ## Требования
 
@@ -41,9 +49,15 @@ npm run prisma:generate
 # 5. Проверка подключения
 npm run db:check
 
-# 6. Запуск API
+# 6. API на http://localhost:3000
 npm run dev
+
+# 7. В другом терминале — клиент на http://localhost:5173
+npm run dev:web
 ```
+
+Vite проксирует `/api` на backend, поэтому открывать нужно только
+`http://localhost:5173`.
 
 В шаге 2 обязательно замените `JWT_SECRET` на собственное случайное значение —
 приложение не стартует, если секрет короче 32 символов:
@@ -91,6 +105,8 @@ CREATE DATABASE observa;
 | Команда                   | Назначение                                        |
 | ------------------------- | ------------------------------------------------- |
 | `npm run dev`             | Запустить API с перезагрузкой при изменениях      |
+| `npm run dev:web`         | Запустить клиент Vue на http://localhost:5173     |
+| `npm run build:web`       | Production-сборка клиента                         |
 | `npm run db:up`           | Запустить PostgreSQL в фоне                       |
 | `npm run db:down`         | Остановить PostgreSQL (данные сохраняются)        |
 | `npm run db:logs`         | Логи контейнера PostgreSQL                        |
@@ -111,16 +127,33 @@ CREATE DATABASE observa;
 
 Префикс — `/api/v1`. Все даты в ISO 8601 UTC.
 
-| Метод  | Путь              | Аутентификация | Назначение           |
-| ------ | ----------------- | -------------- | -------------------- |
-| GET    | `/health`         | нет            | Проверка живости     |
-| POST   | `/auth/register`  | нет            | Регистрация          |
-| POST   | `/auth/login`     | нет            | Вход                 |
-| GET    | `/auth/me`        | Bearer         | Текущий пользователь |
-| GET    | `/categories`     | Bearer         | Список категорий     |
-| POST   | `/categories`     | Bearer         | Создать категорию    |
-| PATCH  | `/categories/:id` | Bearer         | Изменить категорию   |
-| DELETE | `/categories/:id` | Bearer         | Удалить категорию    |
+| Метод  | Путь                        | Аутентификация | Назначение                        |
+| ------ | --------------------------- | -------------- | --------------------------------- |
+| GET    | `/health`                   | нет            | Проверка живости                  |
+| POST   | `/auth/register`            | нет            | Регистрация                       |
+| POST   | `/auth/login`               | нет            | Вход                              |
+| GET    | `/auth/me`                  | Bearer         | Текущий пользователь              |
+| GET    | `/categories`               | Bearer         | Список категорий                  |
+| POST   | `/categories`               | Bearer         | Создать категорию                 |
+| PATCH  | `/categories/:id`           | Bearer         | Изменить категорию                |
+| DELETE | `/categories/:id`           | Bearer         | Удалить категорию                 |
+| GET    | `/activities`               | Bearer         | Список: фильтры, поиск, пагинация |
+| POST   | `/activities`               | Bearer         | Создать активность                |
+| GET    | `/activities/current`       | Bearer         | Идущая сейчас активность          |
+| GET    | `/activities/:id`           | Bearer         | Одна активность                   |
+| PATCH  | `/activities/:id`           | Bearer         | Изменить активность               |
+| DELETE | `/activities/:id`           | Bearer         | Удалить активность                |
+| POST   | `/activities/:id/start`     | Bearer         | Запустить или продолжить          |
+| POST   | `/activities/:id/pause`     | Bearer         | Пауза                             |
+| POST   | `/activities/:id/complete`  | Bearer         | Завершить                         |
+| POST   | `/activities/:id/cancel`    | Bearer         | Отменить                          |
+| GET    | `/activities/:id/sessions`  | Bearer         | Сессии активности                 |
+| PATCH  | `/sessions/:id`             | Bearer         | Изменить границы сессии           |
+| DELETE | `/sessions/:id`             | Bearer         | Удалить сессию                    |
+| GET    | `/analytics/overview`       | Bearer         | Сводка за период                  |
+| GET    | `/analytics/categories`     | Bearer         | Метрики по категориям             |
+| GET    | `/analytics/trends`         | Bearer         | Динамика по неделям               |
+| GET    | `/analytics/activities/:id` | Bearer         | Статистика активности             |
 
 Пример:
 
@@ -183,12 +216,12 @@ docker compose down -v    # удаляет том и все данные
 ```text
 observa/
 ├── apps/
-│   ├── api/            # backend: Express, аутентификация, доступ к базе
-│   └── web/            # зарезервировано под Vue 3 (этап 8)
+│   ├── api/            # backend: Express, модули auth/categories/activities/sessions/analytics
+│   └── web/            # клиент: Vue 3, Pinia, Vue Router, Ant Design Vue
 ├── packages/
-│   ├── domain/         # статусы активности и допустимые переходы
+│   ├── domain/         # статусы, переходы, пересечения интервалов
 │   ├── shared/         # коды ошибок и форма ошибочного ответа API
-│   └── analytics/      # зарезервировано под Metricum (этап 7)
+│   └── analytics/      # Metricum: чистые функции расчёта метрик
 ├── prisma/
 │   ├── schema.prisma
 │   ├── seed.ts
@@ -211,5 +244,7 @@ PostgreSQL используется в разработке, тестах и pro
 - [DECISIONS.md](DECISIONS.md) — журнал архитектурных решений
 - [docs/architecture/system-overview.md](docs/architecture/system-overview.md)
 - [docs/architecture/database.md](docs/architecture/database.md)
+- [docs/architecture/backend.md](docs/architecture/backend.md)
+- [docs/architecture/frontend.md](docs/architecture/frontend.md)
 - [docs/domain/glossary.md](docs/domain/glossary.md)
 - [docs/domain/entities.md](docs/domain/entities.md)
