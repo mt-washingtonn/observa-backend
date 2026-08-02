@@ -5,6 +5,7 @@ import cors from "cors";
 import { BODY_LIMIT, CORS_ORIGIN } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
+import { createCategoryRouter } from "./modules/categories/category.routes.js";
 
 export const API_PREFIX = "/api/v1";
 
@@ -33,6 +34,7 @@ export function createApp(options: AppOptions = {}): Express {
   });
 
   app.use(`${API_PREFIX}/auth`, createAuthRouter(options.authRateLimitMax));
+  app.use(`${API_PREFIX}/categories`, createCategoryRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);
