@@ -9,10 +9,6 @@ const EXPECTED_TABLES = [
 ] as const;
 
 async function main() {
-  if (!process.env["DATABASE_URL"]) {
-    throw new Error("DATABASE_URL is not set. Copy .env.example to .env first.");
-  }
-
   const [server] = await prisma.$queryRaw<{ version: string; now: Date }[]>`
     SELECT version() AS version, now() AS now
   `;
