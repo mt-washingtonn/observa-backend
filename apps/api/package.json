@@ -3,12 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Backend Observa. На этапе 1 содержит только доступ к базе через Prisma",
+  "description": "Backend Observa: REST API на Express и доступ к базе через Prisma",
   "scripts": {
-    "db:check": "tsx src/scripts/check-db.ts",
-    "dev": "nodemon --watch src --ext ts --exec tsx src/index.ts"
+    "dev": "tsx watch src/server.ts",
+    "db:check": "tsx src/scripts/check-db.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.0"
+    "@prisma/client": "^6.19.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.6.1",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10"
   }
 }

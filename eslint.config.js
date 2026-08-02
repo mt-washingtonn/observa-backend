@@ -14,5 +14,20 @@ export default tseslint.config(
   },
   js.configs.recommended,
   tseslint.configs.recommended,
+  {
+    rules: {
+      // Подчёркивание помечает намеренно неиспользуемый аргумент. Без этого
+      // нельзя объявить обработчик ошибок Express: он опознаётся по четырём аргументам,
+      // и next обязателен, даже когда не вызывается.
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+    },
+  },
   prettier,
 );

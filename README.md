@@ -11,9 +11,10 @@ Observa собирает наблюдаемые события деятельн�
 ## Текущее состояние
 
 Этап 1 — фундамент: монорепозиторий, PostgreSQL, Prisma, первая миграция.
+Этап 2 — аутентификация: регистрация, вход, текущий пользователь.
 
-API, аутентификация, аналитика и frontend ещё не реализованы. Порядок этапов —
-в [ROADMAP.md](ROADMAP.md).
+Категории, активности, сессии, аналитика и frontend ещё не реализованы. Порядок
+этапов — в [ROADMAP.md](ROADMAP.md).
 
 ## Требования
 
@@ -38,6 +39,16 @@ npm run prisma:generate
 
 # 5. Проверка подключения
 npm run db:check
+
+# 6. Запуск API
+npm run dev
+```
+
+В шаге 2 обязательно замените `JWT_SECRET` на собственное случайное значение —
+приложение не стартует, если секрет короче 32 символов:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
 Ожидаемый вывод `npm run db:check`:
@@ -78,6 +89,7 @@ CREATE DATABASE observa;
 
 | Команда                   | Назначение                                        |
 | ------------------------- | ------------------------------------------------- |
+| `npm run dev`             | Запустить API с перезагрузкой при изменениях      |
 | `npm run db:up`           | Запустить PostgreSQL в фоне                       |
 | `npm run db:down`         | Остановить PostgreSQL (данные сохраняются)        |
 | `npm run db:logs`         | Логи контейнера PostgreSQL                        |
@@ -91,7 +103,51 @@ CREATE DATABASE observa;
 | `npm run typecheck`       | Проверка типов TypeScript                         |
 | `npm run lint`            | ESLint                                            |
 | `npm run format`          | Prettier — записать изменения                     |
-| `npm run test`            | Vitest                                            |
+| `npm run test`            | Подготовить тестовую базу и прогнать Vitest       |
+| `npm run test:db`         | Создать `observa_test` и применить к ней миграции |
+
+## API
+
+Префикс — `/api/v1`. Все даты в ISO 8601 UTC.
+
+| Метод | Путь             | Аутентификация | Назначение           |
+| ----- | ---------------- | -------------- | -------------------- |
+| GET   | `/health`        | нет            | Проверка живости     |
+| POST  | `/auth/register` | нет            | Регистрация          |
+| POST  | `/auth/login`    | нет            | Вход                 |
+| GET   | `/auth/me`       | Bearer         | Текущий пользователь |
+
+Пример:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"me@example.com","password":"at-least-8-chars"}'
+
+curl http://localhost:3000/api/v1/auth/me -H "Authorization: Bearer <token>"
+```
+
+Ошибки возвращаются в едином формате:
+
+```json
+{ "error": { "code": "UNAUTHORIZED", "message": "...", "details": null } }
+```
+
+Подробнее — [docs/architecture/backend.md](docs/architecture/backend.md).
+
+## Тесты
+
+Интеграционные тесты работают с отдельной базой `observa_test`, чтобы не стирать
+рабочие данные. Перед первым запуском создайте `.env.test`:
+
+```bash
+cp .env .env.test
+# затем в .env.test замените имя базы на observa_test и NODE_ENV на test
+```
+
+`npm test` сам создаст базу и применит миграции. Если `NODE_ENV=test`, а
+`DATABASE_URL` не указывает на базу с суффиксом `_test`, приложение откажется
+стартовать — это защита от прогона тестов по рабочим данным.
 
 ## Проверка сохранности данных
 
@@ -122,7 +178,7 @@ docker compose down -v    # удаляет том и все данные
 ```text
 observa/
 ├── apps/
-│   ├── api/            # backend; сейчас только доступ к базе через Prisma
+│   ├── api/            # backend: Express, аутентификация, доступ к базе
 │   └── web/            # зарезервировано под Vue 3 (этап 8)
 ├── packages/
 │   ├── domain/         # статусы активности и допустимые переходы
