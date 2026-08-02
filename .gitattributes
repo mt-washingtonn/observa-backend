@@ -1,0 +1,8 @@
+# Единые переводы строк во всех окружениях.
+# Prettier настроен на endOfLine: "lf", поэтому CRLF в рабочей копии
+# ломал бы `npm run format:check` на Windows.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary

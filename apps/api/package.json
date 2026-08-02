@@ -1,0 +1,13 @@
+{
+  "name": "@observa/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend Observa. На этапе 1 содержит только доступ к базе через Prisma",
+  "scripts": {
+    "db:check": "tsx src/scripts/check-db.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0"
+  }
+}

@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ActivityStatus {
+  PLANNED
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum ActivitySource {
+  MANUAL
+  JIRA
+  GIT
+}
+
+enum ActivityEventType {
+  CREATED
+  STARTED
+  PAUSED
+  RESUMED
+  COMPLETED
+  CANCELLED
+  SESSION_EDITED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  categories Category[]
+  activities Activity[]
+  events     ActivityEvent[]
+
+  @@map("users")
+}
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(1000)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activities Activity[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("categories")
+}
+
+model Activity {
+  id          String         @id @default(uuid()) @db.Uuid
+  userId      String         @db.Uuid
+  categoryId  String?        @db.Uuid
+  title       String         @db.VarChar(200)
+  description String?        @db.Text
+  status      ActivityStatus @default(PLANNED)
+  source      ActivitySource @default(MANUAL)
+  externalId  String?        @db.VarChar(255)
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sessions ActivitySession[]
+  events   ActivityEvent[]
+
+  @@unique([userId, source, externalId])
+  @@index([userId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("activities")
+}
+
+model ActivitySession {
+  id         String    @id @default(uuid()) @db.Uuid
+  activityId String    @db.Uuid
+  startedAt  DateTime
+  endedAt    DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([activityId])
+  @@index([startedAt])
+  @@map("activity_sessions")
+}
+
+model ActivityEvent {
+  id         String            @id @default(uuid()) @db.Uuid
+  userId     String            @db.Uuid
+  activityId String            @db.Uuid
+  type       ActivityEventType
+  occurredAt DateTime          @default(now())
+  metadata   Json?
+  createdAt  DateTime          @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([activityId])
+  @@index([type])
+  @@index([occurredAt])
+  @@map("activity_events")
+}

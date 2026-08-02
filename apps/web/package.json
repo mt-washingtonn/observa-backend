@@ -1,0 +1,7 @@
+{
+  "name": "@observa/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Vue 3 клиент Observa (реализуется на этапе 8)"
+}

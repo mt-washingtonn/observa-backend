@@ -1,0 +1,7 @@
+{
+  "name": "@observa/analytics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Metricum — детерминированный расчёт метрик (реализуется на этапе 7)"
+}

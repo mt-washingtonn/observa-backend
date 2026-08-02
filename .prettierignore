@@ -1,0 +1,8 @@
+node_modules
+dist
+prisma/migrations
+package-lock.json
+
+# Конституция проекта — редактируется только человеком
+claude.md
+CLAUDE.md
